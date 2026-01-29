@@ -47,26 +47,26 @@
 pip install -r requirements.txt
 ```
 
-### 🚀 使用指南
-#### 交互模式（最简单）
+## 🚀 使用指南
+### 交互模式（最简单）
 直接运行主程序，根据提示输入文件路径：
 ```
 python main.py
 ```
-#### 命令行模式
-##### 1.默认转换（使用原生Python引擎） 最常用的方式，消耗Pandoc：
+### 命令行模式
+#### 1.默认转换（使用原生Python引擎） 最常用的方式，消耗Pandoc：
 ```
 python main.py input.md -o output.docx
 ```
-##### 2. 设计风格
+#### 2. 设计风格
 ```
 python main.py input.md -s academic  # 使用学术论文样式
 ```
-##### 3.使用Pandoc引擎（需已安装Pandoc）
+#### 3.使用Pandoc引擎（需已安装Pandoc）
 ```
 python main.py input.md --use-pandoc
 ```
-#### ⚙️配置文件
+### ⚙️配置文件
 项目包含config.yaml文件，您可以在其中修改默认字体和排版版本设置。例如：
 ```
 styles:
@@ -79,7 +79,7 @@ styles:
       name: "Songti SC" # 或 "宋体"
       size: 12
 ```
-#### 📂 项目结构
+### 📂 项目结构
 ```
 main.py：程序入口与调度中心。
 
