@@ -33,6 +33,7 @@ except ImportError as e:
 # 设置日志以便后续使用
 setup_logger()
 logger = get_logger()
+DRY_RUN_REQUESTED = '--dry-run' in sys.argv
 
 
 def import_module_safe(module_name, class_name=None):
@@ -47,24 +48,27 @@ def import_module_safe(module_name, class_name=None):
         return None
 
 
-# 尝试导入配置模块
-Config = import_module_safe('src.config', 'Config')
-if not Config:
-    try:
-        import config
+# 预演仅验证输入文件可读取，不应要求文档转换相关的可选依赖。
+Config = None
+if not DRY_RUN_REQUESTED:
+    Config = import_module_safe('src.config', 'Config')
+    if not Config:
+        try:
+            import config
 
-        Config = config.Config
-    except ImportError:
-        logger.error("无法导入 Config 模块，请检查 src/config.py 是否存在")
-        sys.exit(1)
+            Config = config.Config
+        except ImportError:
+            logger.error("无法导入 Config 模块，请检查 src/config.py 是否存在")
+            sys.exit(1)
 
 # 动态加载核心模块
-modules_to_load = [
-    ('src.file_ops', 'FileHandler'),
-    ('src.converters', 'MarkdownToDocxConverter'),
-    ('src.format_fixer', 'DocumentFormatter'),
-    ('src.code_block', 'CodeBlockProcessor'),
-]
+modules_to_load = [('src.file_ops', 'FileHandler')]
+if not DRY_RUN_REQUESTED:
+    modules_to_load.extend([
+        ('src.converters', 'MarkdownToDocxConverter'),
+        ('src.format_fixer', 'DocumentFormatter'),
+        ('src.code_block', 'CodeBlockProcessor'),
+    ])
 
 loaded_modules = {}
 for module_name, class_name in modules_to_load:
@@ -76,7 +80,10 @@ for module_name, class_name in modules_to_load:
         sys.exit(1)
 
 # 可选功能模块
-PandocConverter = import_module_safe('src.pandoc_utils', 'PandocConverter')
+PandocConverter = (
+    import_module_safe('src.pandoc_utils', 'PandocConverter')
+    if not DRY_RUN_REQUESTED else None
+)
 HAS_PANDOC = PandocConverter is not None
 
 
@@ -153,6 +160,20 @@ def \
 
     # 设置日志级别
     setup_logger(verbose=args.verbose)
+
+    if args.dry_run:
+        file_handler = loaded_modules['FileHandler']()
+        content = file_handler.read_file(str(input_path))
+        if not content:
+            logger.error("文件内容为空或读取失败")
+            return 1
+        logger.info(
+            "预演成功：已读取 %s，将使用 %s 样式生成 %s（未写入文件）",
+            input_path.name,
+            args.style,
+            output_path.name,
+        )
+        return 0
 
     # 开始转换
     timer = Timer()

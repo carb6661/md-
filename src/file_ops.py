@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Optional, List, Tuple, Any
+from typing import Any, Dict, List, Optional, Tuple
 import mimetypes
 
 

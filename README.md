@@ -1,4 +1,9 @@
-# Markdown 转 Word 转换器 (Markdown to Docx Converter)
+# Markdown 转 Word 转换器
+
+> 把 Markdown 转成可继续编辑的 `.docx`：保留标题、表格、代码块、图片与常见 LaTeX 公式。
+
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)](#环境要求)
+[![License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE)
 
 这是一个功能强大的 Python 工具，旨在将 Markdown 文件智能转换为格式精美的 Microsoft Word (`.docx`) 文档。
 
@@ -47,6 +52,17 @@
 pip install -r requirements.txt
 ```
 
+## ⚡ 三步开始
+
+```bash
+git clone https://github.com/carb6661/md-word.git
+cd md-word
+pip install -r requirements.txt
+python main.py examples/input_02.md -o output.docx --style academic
+```
+
+转换完成后会在当前目录生成 `output.docx`。首次使用可直接打开仓库中的 `examples/` 查看 Markdown 源文件与示例输出。
+
 ## 🚀 使用指南
 ### 交互模式（最简单）
 直接运行主程序，根据提示输入文件路径：
@@ -54,7 +70,7 @@ pip install -r requirements.txt
 python main.py
 ```
 ### 命令行模式
-#### 1.默认转换（使用原生Python引擎） 最常用的方式，消耗Pandoc：
+#### 1. 默认转换（使用原生 Python 引擎）
 ```
 python main.py input.md -o output.docx
 ```
@@ -65,6 +81,12 @@ python main.py input.md -s academic  # 使用学术论文样式
 #### 3.使用Pandoc引擎（需已安装Pandoc）
 ```
 python main.py input.md --use-pandoc
+```
+
+#### 4. 预演参数（不生成文档）
+
+```bash
+python main.py input.md --dry-run
 ```
 ### ⚙️配置文件
 项目包含config.yaml文件，您可以在其中修改默认字体和排版版本设置。例如：
